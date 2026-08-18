@@ -117,6 +117,7 @@ public partial class Main : Form
         try
         {
             this.counter = 0;
+            this.successful = false;
             this.numericUpDownLength.Enabled = false;
             this.buttonGenerate.Enabled = false;
 
@@ -139,16 +140,13 @@ public partial class Main : Form
                     this.connection.Close();
                     this.connection.Open();
                     this.command.CommandText = "INSERT INTO Keys (KeyName) VALUES('" + tempResult + "')";
-                    this.textBoxGenerate.Text = tempResult;
-                    this.numericUpDownLength.Enabled = true;
-                    this.buttonGenerate.Enabled = true;
                     this.command.ExecuteNonQuery();
-                    this.successful = true;
-                    this.reader.Close();
                     this.connection.Close();
+                    this.textBoxGenerate.Text = tempResult;
+                    this.successful = true;
                     this.counter = 0;
                 }
-                else if (this.counter >= Math.Pow(this.config.Chars.Length, (double)this.numericUpDownLength.Value) * 0.55)
+                else if (this.counter >= Math.Pow(this.config.Chars.Length, (double)this.numericUpDownLength.Value) * this.config.Density)
                 {
                     this.reader?.Close();
                     this.connection.Close();
@@ -168,6 +166,18 @@ public partial class Main : Form
         catch (Exception ex)
         {
             MessageBox.Show(ex.ToString());
+        }
+        finally
+        {
+            this.reader?.Close();
+
+            if (this.connection.State != ConnectionState.Closed)
+            {
+                this.connection.Close();
+            }
+
+            this.numericUpDownLength.Enabled = true;
+            this.buttonGenerate.Enabled = true;
         }
     }
 }

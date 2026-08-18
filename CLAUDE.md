@@ -118,9 +118,14 @@ Do not silently "clean up" these, they are existing behaviour:
   infinity from a length of roughly 160 with the shipped character set, and `counter >= infinity`
   is never true. With such a length the loop cannot give up, but it also never collides in
   practice.
-- **`Density` is read but ignored.** `Config.xml` ships `0.55` and `Config.Density` is
-  deserialized, but `ButtonGenerateClick` compares against a hardcoded `0.55`. Changing the
-  configuration value has no effect.
+- **`Density` comes from the configuration.** `Config.xml` ships `0.55`, and the number is the
+  share of the total value space that may be used before the generator gives up. Up to version
+  1.0.7.0 the value was hardcoded in `Main.cs` and the configuration entry was read but ignored.
+- **The uniqueness check is case insensitive.** `KeyName` carries a unique index and Access
+  compares text without regard to case, so `a` and `A` are the same key. The generator draws from
+  91 characters, but the database only distinguishes 64 of them, and the real value space is
+  therefore much smaller than `Chars.Length` suggests. The `SELECT` runs with the same collation,
+  so the application never tries to insert a duplicate, it just treats the other case as taken.
 - **The configuration is optional in the wrong way.** If `Config.xml` is missing or broken,
   `InitConfiguration` shows a message box and the application continues with an empty `Chars` and
   `Density` `0`. The next click then fails inside the string generation.
