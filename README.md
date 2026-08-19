@@ -13,6 +13,9 @@ URANG-Unique Random Number Generator is an executable to generate unique numbers
 [![Patreon](https://img.shields.io/badge/Patreon-F96854?logo=patreon&logoColor=white)](https://patreon.com/SeppPennerOpenSourceDevelopment)
 [![PayPal](https://img.shields.io/badge/PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/th070795)
 
+## Download
+The installer is attached to the [latest release](https://github.com/SeppPenner/URANG-Unique-Random-Number-Generator/releases/latest). It is not part of the repository.
+
 ## Screenshot from the executable
 ![Screenshot from the executable](https://github.com/SeppPenner/URANG-Unique-Random-Number-Generator/blob/master/Screenshot.JPG "Screenshot from the executable")
 

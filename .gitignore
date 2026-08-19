@@ -4,6 +4,8 @@ Thumbs.db
 #Ignore files built by Visual Studio
 *.obj
 *.exe
+#The installer is attached to the GitHub release of the tag, it is not committed
+Setup/*.exe
 *.pdb
 *.user
 *.aps

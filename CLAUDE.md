@@ -6,8 +6,8 @@ URANG-Unique Random Number Generator is a small Windows Forms tool. It builds a 
 selectable length from a configurable set of characters, looks that string up in an Access
 database, and stores it if it is not there yet. That lookup is what makes the generated values
 unique. The repository is an application, it is **not** published as a NuGet package: no
-`GeneratePackageOnBuild` and no push script. It ships as an Inno Setup installer that is committed
-into the repository.
+`GeneratePackageOnBuild` and no push script. It ships as an Inno Setup installer that is attached to
+the GitHub release of the tag, the repository itself does not contain it.
 
 One solution `src/URANG-Unique Random Number Generator.sln` with exactly one project:
 
@@ -31,10 +31,10 @@ Layout inside `src/URANG-Unique Random Number Generator`:
 - `URANG.ico`, `License.txt`: icon and license, both copied to the output.
 - `GlobalUsings.cs`: all usings of the project.
 
-`Setup` holds `URANG-Unique Random Number Generator-Setup.iss` (Inno Setup script),
-`build-setup-files.bat` (cleans `bin` and `obj`, publishes, deletes the `*.pdb`) and the built
-`URANG-Unique Random Number Generator-Setup.exe`, which is tracked despite `*.exe` in
-`.gitignore`.
+`Setup` holds `URANG-Unique Random Number Generator-Setup.iss` (Inno Setup script) and
+`build-setup-files.bat` (cleans `bin` and `obj`, publishes, deletes the `*.pdb`). The built
+`URANG-Unique Random Number Generator-Setup.exe` lands in the same folder and is **not** tracked,
+`.gitignore` keeps it out with an explicit `Setup/*.exe` next to the general `*.exe`.
 
 Repository root: `README.md` (the only user documentation, including the config sample),
 `Changelog.md`, `License.txt` (MIT), `Screenshot.JPG`, `.gitattributes` and `.gitignore`. The
@@ -158,9 +158,29 @@ Do not silently "clean up" these, they are existing behaviour:
    shipped executable.
 6. Run `Setup/build-setup-files.bat`, then compile the installer with
    `ISCC.exe "Setup/URANG-Unique Random Number Generator-Setup.iss"`.
-7. `git add -f "Setup/URANG-Unique Random Number Generator-Setup.exe"` and commit it as
-   `Updated setup.`, the way the previous releases did.
-8. Push the commits and the tag.
+7. Push the commits and the tag.
+8. Create the GitHub release for that tag and attach the installer to it. Do **not** commit the
+   installer. Up to version 1.0.8.0 it was committed with `git add -f`, and with the self
+   contained publish that writes about 35 MB into the history per release, permanently.
+
+There is no `gh` CLI on this machine. The token that `git push` uses works against the API, take
+it from the Windows credential manager and never print it:
+
+```powershell
+$repo = 'SeppPenner/URANG-Unique-Random-Number-Generator'
+$tag = '1.0.9'
+$file = 'Setup/URANG-Unique Random Number Generator-Setup.exe'
+$c = "protocol=https`nhost=github.com`n`n" | git credential fill
+$tok = ($c | Select-String '^password=').ToString().Split('=', 2)[1]
+$h = @{ Authorization = "Bearer $tok"; 'X-GitHub-Api-Version' = '2022-11-28'; 'User-Agent' = 'release' }
+$body = @{ tag_name = $tag; name = $tag; body = 'See the Changelog.' } | ConvertTo-Json
+$rel = Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$repo/releases" -Headers $h -Body $body
+$upload = ($rel.upload_url -replace '\{.*\}', '') + '?name=' + [uri]::EscapeDataString((Split-Path $file -Leaf))
+Invoke-RestMethod -Method Post -Uri $upload -Headers $h -ContentType 'application/octet-stream' -InFile $file
+```
+
+GitHub turns the spaces of the file name into dots, the asset of release 1.0.8 is therefore called
+`URANG-Unique.Random.Number.Generator-Setup.exe`.
 
 The version in the `Changelog.md` has four parts (`1.0.8.0`), the tag has three (`1.0.8`).
 GitVersion turns the tag into the assembly version, so an untagged commit produces something like
