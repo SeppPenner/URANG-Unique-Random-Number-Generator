@@ -50,7 +50,7 @@ dotnet build "src/URANG-Unique Random Number Generator.sln"
 Quote every path. Solution, project folder, project file and the built executable all contain
 spaces, and the project name additionally contains a hyphen.
 
-- Single target framework `net10.0-windows` in the project, no multi-targeting.
+- Single target framework `net11.0-windows` in the project, no multi-targeting.
   `RuntimeIdentifiers` is `win-x64`, matching the ACE OLEDB provider the application talks to.
 - All build properties live directly in the `.csproj`. There is **no** `Directory.Build.props` in
   this repository.
